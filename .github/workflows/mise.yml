@@ -16,6 +16,12 @@
 # Variants:
 # - npm: Cache Node.js modules (~/.npm); with cache-node-modules also node_modules (see NODE_MODULES_CACHE_HIT)
 #
+# Gradle dependency cache (independent of the variant):
+# - gradle-cache: restore only. The key is a hash of the Gradle build files; without an exact match the newest older
+#   entry is restored, so a dependency change only downloads the difference. Never saves.
+# - gradle-cache-save: fill mode, used by mise-gradle-cache.yml: no restore, the task runs from an empty cache and the
+#   result is saved under the key after a successful task (an existing entry is kept, the save only warns).
+#
 
 on:
   workflow_call:
@@ -58,6 +64,14 @@ on:
         default: false
       skip-scan:
         description: If security scan and associated tasks should be skipped
+        type: boolean
+        default: false
+      gradle-cache:
+        description: Restore the Gradle dependency cache (read only, see header)
+        type: boolean
+        default: false
+      gradle-cache-save:
+        description: "Fill the Gradle dependency cache: no restore, save after a successful task; meant for mise-gradle-cache.yml"
         type: boolean
         default: false
       submodules:
@@ -149,6 +163,35 @@ jobs:
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
 
       #
+      # Optional Gradle dependency cache (see header)
+      #
+      # The one definition of key and paths in this file (a copy is in mise-release.yml, keep in sync).
+      # actions/cache only restores an entry saved with the identical path list.
+      - name: Determine Gradle cache key
+        id: gradle_cache_key
+        if: ${{ inputs.gradle-cache || inputs.gradle-cache-save }}
+        shell: bash
+        run: |
+          echo "key=gradle-deps-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', 'gradle/*.versions.toml', '**/gradle.properties', 'gradle/wrapper/gradle-wrapper.properties', '**/gradle.lockfile', '**/buildscript-gradle.lockfile') }}" >> "$GITHUB_OUTPUT"
+          # literal ~ and !: actions/cache expands and applies them itself
+          cat >> "$GITHUB_OUTPUT" <<'OUTPUT'
+          paths<<EOF
+          ~/.gradle/caches/modules-2
+          ~/.gradle/wrapper/dists
+          !~/.gradle/caches/modules-2/*.lock
+          !~/.gradle/caches/modules-2/gc.properties
+          EOF
+          OUTPUT
+
+      - name: Restore Gradle dependency cache
+        if: ${{ inputs.gradle-cache && !inputs.gradle-cache-save }}
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.gradle_cache_key.outputs.paths }}
+          key: ${{ steps.gradle_cache_key.outputs.key }}
+          restore-keys: gradle-deps-${{ runner.os }}-
+
+      #
       # Optional login to Docker Hub
       #
       - name: Login to DockerHub
@@ -229,6 +272,14 @@ jobs:
           MISE_ENV: ci
           # required for some builds, set if available
           GH_PAT: ${{ secrets.GH_PAT }}
+
+      # fill mode only, and only after a successful task: never a half-filled entry under the key
+      - name: Save Gradle dependency cache
+        if: ${{ success() && inputs.gradle-cache-save }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.gradle_cache_key.outputs.paths }}
+          key: ${{ steps.gradle_cache_key.outputs.key }}
 
       #
       # Check if docker-bake.hcl is present and if so, build the Docker image
@@ -329,7 +380,7 @@ jobs:
           report_paths: ${{ steps.extract_report_paths.outputs.paths }}
           # for publish we may not have tests; also a failed task may have aborted before
           # producing any report (e.g. compile error) - don't mask that with "no tests found"
-          require_tests: ${{ !inputs.publish && steps.run_task.outcome == 'success' }}
+          require_tests: ${{ !inputs.publish && !inputs.gradle-cache-save && steps.run_task.outcome == 'success' }}
           annotate_only: true
           detailed_summary: true
           fail_on_failure: true # in case of critical security vulnerabilities, also required for Slack notification if only tests fail

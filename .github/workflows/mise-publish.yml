@@ -15,6 +15,9 @@
 # Variants:
 # - npm: Cache Node.js modules
 #
+# Gradle dependency cache:
+# - gradle-cache: restore only; filled by mise-gradle-cache.yml (see mise.yml)
+#
 
 on:
   workflow_call:
@@ -39,6 +42,10 @@ on:
         type: string
       cache-node-modules:
         description: "npm variant only: cache node_modules (keyed on OS, Node.js version and package-lock.json) and set NODE_MODULES_CACHE_HIT=true on an exact hit, so mise tasks can skip npm ci (npm ci always deletes node_modules)"
+        type: boolean
+        default: false
+      gradle-cache:
+        description: Restore the Gradle dependency cache (read only, see mise.yml)
         type: boolean
         default: false
       skip-scan:
@@ -66,6 +73,7 @@ jobs:
       default-branch: ${{ inputs.default-branch }}
       notify-failure: true
       cache-node-modules: ${{ inputs.cache-node-modules }}
+      gradle-cache: ${{ inputs.gradle-cache }}
       skip-scan: ${{ inputs.skip-scan }}
       submodules: ${{ inputs.submodules }}
     # secrets: inherit
