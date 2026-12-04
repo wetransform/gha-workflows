@@ -1,0 +1,45 @@
+#
+# Mise Gradle dependency cache workflow
+#
+# Fills the Gradle dependency cache that mise-check.yml, mise-publish.yml and mise-release.yml restore with the
+# input gradle-cache (see mise.yml for the key and paths). Runs the mise task from an empty cache and saves the result
+# under the key; if an entry for the key exists already, it is kept and the save only warns.
+#
+# Intended triggers of the calling workflow:
+# - push to the default branch, with a paths filter on the files of the key:
+#     **/*.gradle, **/*.gradle.kts, gradle/*.versions.toml, **/gradle.properties, gradle/wrapper/gradle-wrapper.properties,
+#     **/gradle.lockfile, **/buildscript-gradle.lockfile
+# - workflow_dispatch, e.g. for the first fill
+# - a weekly schedule: re-creates an entry GitHub evicted after 7 days unused
+#
+# Conventions:
+# - workflow uses mise environment "ci"
+# - should have a mise task (default "ci:resolve-dependencies") that downloads every dependency the builds and tests
+#   need, without running them
+#
+
+on:
+  workflow_call:
+    inputs:
+      run-task:
+        description: mise task downloading all Gradle dependencies
+        default: ci:resolve-dependencies
+        type: string
+    secrets:
+      DOCKER_HUB_USERNAME:
+      DOCKER_HUB_PASSWORD:
+      GH_PAT:
+
+jobs:
+  fill:
+    uses: ./.github/workflows/mise.yml
+    with:
+      run-task: ${{ inputs.run-task }}
+      publish: false
+      skip-scan: true
+      notify-failure: false
+      gradle-cache-save: true
+    secrets:
+      GH_PAT: ${{ secrets.GH_PAT }}
+      DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
+      DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}
