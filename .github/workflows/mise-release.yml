@@ -17,6 +17,9 @@
 # Variants:
 # - npm: Set version via "npm version" (task "ci:set-version" not required), adds package.json and package-lock.json files to release assets
 #
+# Gradle dependency cache:
+# - gradle-cache: restore only before "ci:verify-release"; filled by mise-gradle-cache.yml (see mise.yml)
+#
 
 on:
   workflow_call:
@@ -30,6 +33,10 @@ on:
         required: false
         default: false
         type: boolean
+      gradle-cache:
+        description: Restore the Gradle dependency cache (read only, see mise.yml)
+        type: boolean
+        default: false
     secrets:
       WE_RELEASE_GITHUB_APP_ID:
         required: true
@@ -79,6 +86,35 @@ jobs:
       #
       - name: Setup mise & tools
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+
+      #
+      # Optional Gradle dependency cache (see header)
+      #
+      # Copy of the steps in mise.yml, keep in sync (key, paths, restore).
+      # actions/cache only restores an entry saved with the identical path list.
+      - name: Determine Gradle cache key
+        id: gradle_cache_key
+        if: ${{ inputs.gradle-cache }}
+        shell: bash
+        run: |
+          echo "key=gradle-deps-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', 'gradle/*.versions.toml', '**/gradle.properties', 'gradle/wrapper/gradle-wrapper.properties', '**/gradle.lockfile', '**/buildscript-gradle.lockfile') }}" >> "$GITHUB_OUTPUT"
+          # literal ~ and !: actions/cache expands and applies them itself
+          cat >> "$GITHUB_OUTPUT" <<'OUTPUT'
+          paths<<EOF
+          ~/.gradle/caches/modules-2
+          ~/.gradle/wrapper/dists
+          !~/.gradle/caches/modules-2/*.lock
+          !~/.gradle/caches/modules-2/gc.properties
+          EOF
+          OUTPUT
+
+      - name: Restore Gradle dependency cache
+        if: ${{ inputs.gradle-cache }}
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.gradle_cache_key.outputs.paths }}
+          key: ${{ steps.gradle_cache_key.outputs.key }}
+          restore-keys: gradle-deps-${{ runner.os }}-
 
       #
       # Create conventional release configuration file if not present
