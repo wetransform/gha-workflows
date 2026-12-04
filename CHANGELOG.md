@@ -1,3 +1,14 @@
+## [4.10.0](https://github.com/wetransform/gha-workflows/compare/v4.9.1...v4.10.0) (2026-12-04)
+
+### Features
+
+* **mise:** optional Gradle dependency cache for the release workflow ([cdd40e7](https://github.com/wetransform/gha-workflows/commit/cdd40e766744f2117f9763d5e9a5379a2935b68b))
+* **mise:** optional Gradle dependency cache, filled by mise-gradle-cache.yml ([1fd26c6](https://github.com/wetransform/gha-workflows/commit/1fd26c6b02793ab3100577327509a35d453e8b9d))
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies ([1affb48](https://github.com/wetransform/gha-workflows/commit/1affb48e9e33950d5c7e5a8ee9a7768df4a08517))
+
 ## [4.9.1](https://github.com/wetransform/gha-workflows/compare/v4.9.0...v4.9.1) (2026-11-25)
 
 ### Bug Fixes
