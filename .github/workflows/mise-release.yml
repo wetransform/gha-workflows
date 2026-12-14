@@ -45,13 +45,13 @@ on:
 
 env:
   # renovate: datasource=npm depName=@semantic-release/changelog
-  SEMANTIC_RELEASE_CHANGELOG_VERSION: 7.0.0
+  SEMANTIC_RELEASE_CHANGELOG_VERSION: 8.0.0
 
   # renovate: datasource=npm depName=@semantic-release/exec
-  SEMANTIC_RELEASE_EXEC_VERSION: 7.1.0
+  SEMANTIC_RELEASE_EXEC_VERSION: 8.0.0
 
   # renovate: datasource=npm depName=@semantic-release/git
-  SEMANTIC_RELEASE_GIT_VERSION: 11.0.1
+  SEMANTIC_RELEASE_GIT_VERSION: 12.0.0
 
   # renovate: datasource=npm depName=conventional-changelog-conventionalcommits
   # Held at 9.x: v10 targets conventional-changelog-writer v9, but semantic-release 25.x
@@ -265,7 +265,7 @@ jobs:
           HK: "0"
         with:
           dry_run: ${{ inputs.dry-run }}
-          semantic_version: 25.0.9
+          semantic_version: 26.0.2
 
           extra_plugins: "@semantic-release/changelog@\
             ${{ env.SEMANTIC_RELEASE_CHANGELOG_VERSION }} \
