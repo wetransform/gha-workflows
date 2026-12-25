@@ -1,7 +1,13 @@
 [tools]
 # git hooks
 hk = "2.18.0"
+# reads action.yml in the tests
+yq = "4.55.1"
 
 [hooks]
 enter = "mise x -- hk install --mise"
 postinstall = "mise x -- hk install --mise"
+
+[tasks.test]
+description = "Run the tests of the actions in .github/actions"
+run = ".github/actions/netbird-connect/connect.test.sh"
