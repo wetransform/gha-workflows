@@ -1,0 +1,39 @@
+name: Join a private network
+description: |
+  Joins the job to a private network (NetBird) and waits until one address and port
+  in it answers. The job keeps the runner's DNS. Only for GitHub-hosted
+  Linux runners.
+
+  A composite action cannot clean up after itself. The calling job has to end with
+  this step, which also works if the action failed:
+
+      - name: Leave the private network
+        if: always()
+        run: docker rm -f netbird-ci
+
+inputs:
+  setup-key:
+    description: >-
+      A NetBird setup key. Must come from a GitHub secret, otherwise GitHub shows it in
+      the log.
+    required: true
+  hostname:
+    description: >-
+      The job's name in NetBird: letters in lower case, digits and hyphens, 63
+      characters at most. Jobs that run at the same time may share one.
+    required: true
+  reach:
+    description: >-
+      What has to answer before the job goes on: <NetBird address>:<port>, for example
+      100.64.0.10:22.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        NB_SETUP_KEY: ${{ inputs.setup-key }}
+        NB_HOSTNAME: ${{ inputs.hostname }}
+        NETBIRD_REACH: ${{ inputs.reach }}
+      run: '"$GITHUB_ACTION_PATH/connect.sh"'

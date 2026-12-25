@@ -6,3 +6,7 @@ presets:
   - reusable-workflows
   - renovate-config
   - workflows-default
+
+# List of custom required checks
+required_checks:
+  - test-actions
