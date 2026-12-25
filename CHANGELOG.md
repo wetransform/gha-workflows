@@ -1,3 +1,15 @@
+## [4.11.0](https://github.com/wetransform/gha-workflows/compare/v4.10.0...v4.11.0) (2026-12-25)
+
+### Features
+
+* add a step that joins a job to the private network ([267277e](https://github.com/wetransform/gha-workflows/commit/267277e2656493ddbb694ae212ac0b8b80a52300))
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies ([3452ad9](https://github.com/wetransform/gha-workflows/commit/3452ad934413b08c9ef54e9ce055baf10dbd8800))
+* **deps:** update all non-major dependencies ([eae7588](https://github.com/wetransform/gha-workflows/commit/eae7588f07b1c4bdbb0fb72f32d3147c2a8d9add))
+* **deps:** update all non-major dependencies ([b0b5a91](https://github.com/wetransform/gha-workflows/commit/b0b5a91cfc7aad33002fa1d0070cd30fbe470700))
+
 ## [4.10.0](https://github.com/wetransform/gha-workflows/compare/v4.9.1...v4.10.0) (2026-12-04)
 
 ### Features
