@@ -5,16 +5,4 @@
     "github>wetransform/renovate-config:reusable-workflows.json5",
     "group:allNonMajor",
   ],
-  customManagers: [
-    {
-      // The version in a script that no other manager sees. It carries a
-      //   # renovate: datasource=<ds> depName=<name>
-      // comment on the line above it.
-      customType: "regex",
-      managerFilePatterns: [".github/actions/netbird-connect/connect.sh"],
-      matchStrings: [
-        "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)\\s*\\n\\s*\\w+=(?<currentValue>\\S+)",
-      ],
-    },
-  ],
 }
