@@ -1,6 +1,6 @@
 [tools]
 # git hooks
-hk = "2.18.0"
+hk = "2.19.0"
 # reads action.yml in the tests
 yq = "4.55.1"
 
